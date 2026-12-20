@@ -1,0 +1,26 @@
+{
+  "include": [
+    "src/**/*.py"
+  ],
+
+  "exclude": [
+    "**/__pycache__",
+  ],
+
+  "ignore": [
+    "src/ignore"
+  ],
+
+  "defineConstant": {
+    "DEBUG": true
+  },
+
+  "stubPath": "src/stubs",
+
+  "reportMissingImports": "error",
+  "reportUnknownParameterTypes": "error",
+  "reportUntypedFunctionDecorator": "error",
+  "typeCheckingMode": "standard",
+  "reportUnknownMemberType": "warning",
+  "reportUnknownVariableType": "warning"
+}

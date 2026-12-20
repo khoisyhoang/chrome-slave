@@ -1,0 +1,339 @@
+.shell {
+  --base: #0a0e1a;
+  --panel: #111827;
+  --border: #1e3a52;
+  --border-bright: #2d5f87;
+  --ink: #e8edf5;
+  --muted: #7a8ea8;
+  --amber: #ff9500;
+  --cyan: #00d9ff;
+  --danger: #ff3366;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--base);
+  color: var(--ink);
+  overflow: hidden;
+  font-family: 'Chakra Petch', monospace;
+  font-size: 15px;
+}
+
+.shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 217, 255, 0.03) 2px, rgba(0, 217, 255, 0.03) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 217, 255, 0.03) 2px, rgba(0, 217, 255, 0.03) 4px);
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: var(--amber);
+  color: var(--base);
+  font-size: 22px;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.eyebrow {
+  margin: 3px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+}
+
+.context-chip {
+  margin: 0 24px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--amber);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ink);
+}
+
+.context-chip img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.context-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.messages {
+  flex: 1;
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
+  max-width: 360px;
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.empty .logo.big {
+  width: 68px;
+  height: 68px;
+  font-size: 32px;
+  margin: 0 auto 24px;
+}
+
+.empty h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.empty p {
+  margin: 0 0 28px;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.suggestions button {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.suggestions button:hover {
+  border-color: var(--amber);
+  background: rgba(255, 149, 0, 0.05);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.row.user {
+  justify-content: flex-end;
+}
+
+.tool-event {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 44px);
+  margin-left: 44px;
+  padding: 5px 9px;
+  border: 1px solid rgba(45, 95, 135, 0.45);
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.65);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.tool-event + .tool-event {
+  margin-top: -12px;
+}
+
+.tool-event code {
+  color: var(--ink);
+  font: inherit;
+}
+
+.tool-indicator {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.tool-event.running .tool-indicator {
+  animation: tool-pulse 1s ease-in-out infinite alternate;
+}
+
+.tool-event.complete .tool-indicator {
+  background: #64d98b;
+}
+
+@keyframes tool-pulse {
+  to { opacity: 0.35; }
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--amber);
+  color: var(--base);
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.bubble {
+  max-width: 75%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  line-height: 1.5;
+  font-size: 15px;
+  white-space: pre-wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+}
+
+.bubble p {
+  margin: 0 0 8px;
+}
+
+.row.assistant .bubble {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--amber);
+}
+
+.row.user .bubble {
+  background: linear-gradient(135deg, #ff6b00 0%, var(--amber) 100%);
+  color: var(--base);
+  font-weight: 500;
+}
+
+.composer {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.composer input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  outline: none;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.composer input::placeholder {
+  color: var(--muted);
+}
+
+.composer input:focus {
+  border-color: var(--amber);
+}
+
+.composer button {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  background: var(--amber);
+  color: var(--base);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.composer button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.composer button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(10, 14, 26, 0.3);
+  border-top-color: var(--base);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
