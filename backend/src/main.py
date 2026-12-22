@@ -1,28 +1,13 @@
-from logging import exception
-import os
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from httpx import request
 from pydantic import BaseModel
 from rich import print
 import uuid
 
 from socket_manager import ws_pool
-from langchain_openai import ChatOpenAI
-from browser_tools import browser_tools
+from agents import graph
 from dotenv import load_dotenv
-from langchain_core.messages import (
-    HumanMessage,
-    AIMessage,
-    SystemMessage
-)
-from typing import Literal, TypedDict
-from typing import Annotated
-from operator import add
-from langgraph.graph import StateGraph
-from langgraph.graph import START, END
-from langchain_core.tools import tool
-from langgraph.prebuilt import ToolNode,tools_condition
+from typing import Literal
 
 load_dotenv()
 
@@ -78,19 +63,6 @@ async def extension(ws: WebSocket):
     except Exception as e:
         print("Extension error:", e)
     
-class State(TypedDict):
-    messages: Annotated[list, add]
-
-def llm_node(state: State):
-    llm = ChatOpenAI(model=os.environ["OPENAI_MODEL"])
-    llm_w_tools = llm.bind_tools(browser_tools)
-
-    response = llm_w_tools.invoke(state["messages"])
-    print("LLM Response:", response)
-    return {
-        "messages": [response]
-    }
-    
 class Message(BaseModel):
     id: str
     role: Literal["user", "assistant", "system"]
@@ -109,21 +81,6 @@ async def chat(ws: WebSocket):
             request = await ws.receive_json();
             data = ClientRequest.model_validate(request)
             
-            agent = StateGraph(State)
-            agent.add_node("chatbot", llm_node)
-            agent.add_node("tools", ToolNode(browser_tools))
-        
-            agent.add_edge(START, "chatbot")
-            agent.add_conditional_edges(
-                "chatbot",
-                tools_condition,
-                {
-                    "tools": "tools",
-                    END: END
-                }
-            )
-            agent.add_edge("tools", "chatbot")
-            graph = agent.compile()
             input = {
                 "messages": [i.model_dump() for i in data.messages]
             }
