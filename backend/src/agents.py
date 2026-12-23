@@ -3,6 +3,7 @@ from operator import add
 from typing import Annotated, TypedDict
 
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from rich import print
@@ -39,4 +40,4 @@ agent.add_conditional_edges(
     },
 )
 agent.add_edge("tools", "chatbot")
-graph = agent.compile()
+graph = agent.compile(checkpointer=InMemorySaver())

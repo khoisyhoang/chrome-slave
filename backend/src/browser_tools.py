@@ -21,7 +21,6 @@ async def run_browser_tool(tool_name: str, args: dict | None = None) -> dict:
     
     print("prepare to send tool request:", tool_name, "with args:", args, "and requestId:", request_id);
     
-    # error here
     await extension_ws.send_json({
         "type": "RUN_TOOL",
         "tool": tool_name,
@@ -32,7 +31,6 @@ async def run_browser_tool(tool_name: str, args: dict | None = None) -> dict:
     print(f"Sent tool request: {tool_name} with requestId: {request_id}")
     data = await future;
     print("Received tool response:", data)
-    print("meow?")
     if data.get("ok"):
         print(f"Tool success [{request_id}]:")
         return data.get("result", {})

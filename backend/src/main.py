@@ -1,5 +1,6 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 from rich import print
 import uuid
@@ -8,6 +9,11 @@ from socket_manager import ws_pool
 from agents import graph
 from dotenv import load_dotenv
 from typing import Literal
+from utils.message_handlers import (
+    handle_message_receive,
+    handle_tool_end,
+    handle_tool_start,
+)
 
 load_dotenv()
 
@@ -41,7 +47,7 @@ class ExtensionRequest(BaseModel):
 async def extension(ws: WebSocket):
     await ws.accept()
     ws_pool.set_extension_socket(ws)   
-    pending_req = ws_pool.ext["pending"] 
+    pending_reqs = ws_pool.ext["pending"] 
     
     try:
         while True:
@@ -56,72 +62,50 @@ async def extension(ws: WebSocket):
                 print(f"Available tools: {data.availableTools}")
 
             if (data.type == "TOOL_RESPONSE"):
-                if req_id in pending_req:
+                if req_id in pending_reqs:
                     print(f"Tool response received for requestId: {req_id}")
-                    pending_req[req_id].set_result(data.model_dump())
+                    pending_reqs[req_id].set_result(data.model_dump())
 
     except Exception as e:
         print("Extension error:", e)
     
-class Message(BaseModel):
-    id: str
-    role: Literal["user", "assistant", "system"]
-    content: str
-
 class ClientRequest(BaseModel):
-    messages: list[Message]
-    
+    message: HumanMessage
+
+
 @app.websocket("/chat")
 async def chat(ws: WebSocket):
     await ws.accept()
     ws_pool.set_chat_socket(ws)
-
+    # thread_id = str(uuid.uuid4())
+    thread_id = "default_thread"
+    
     try:
         while True:
-            request = await ws.receive_json();
+            request = await ws.receive_json()
             data = ClientRequest.model_validate(request)
-            
-            input = {
-                "messages": [i.model_dump() for i in data.messages]
-            }
-            
-            stream = graph.astream_events({"messages": [i.model_dump() for i in data.messages]}, version="v2")
+
+            stream = graph.astream_events(
+                {"messages": [data.message]},
+                config={"configurable": {"thread_id": thread_id}},
+                version="v2",
+            )
             
             async for event in stream:
                 event_type = event["event"]
 
                 if event_type == "on_chat_model_end":
-                    message = event["data"].get("output")
-                    if message is not None and len(message.content) > 0:
-                        await ws.send_json({
-                            "type": "MESSAGE",
-                            "id": str(uuid.uuid4()),
-                            "role": "assistant",
-                            "content": message.content,
-                        })
-                if event_type == "on_tool_start":
-                    print({
-                        "type": "TOOL_START",
-                        "id": str(event["run_id"]),
-                        "name": event["name"],
-                    })
-                    await ws.send_json({
-                        "type": "TOOL_START",
-                        "id": str(event["run_id"]),
-                        "name": event["name"],
-                    })
+                    await handle_message_receive(ws, event)
+                    print("$$$$$", event_type, event)
+
+                elif event_type == "on_tool_start":
+                    await handle_tool_start(ws, event)
+                    print("$$$$$", event_type, event)
 
                 elif event_type == "on_tool_end":
-                    print({
-                        "type": "TOOL_END",
-                        "id": str(event["run_id"]),
-                        "name": event["name"],
-                    })
-                    await ws.send_json({
-                        "type": "TOOL_END",
-                        "id": str(event["run_id"]),
-                        "name": event["name"],
-                    })
+                    await handle_tool_end(ws, event)
+                    print("$$$$$", event_type, event)
+
             
     except Exception as e:
         print("Error in chat websocket:", e)
